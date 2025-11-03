@@ -1,0 +1,299 @@
+.app {
+  padding: 20px;
+}
+
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.app h1 {
+  margin: 0;
+  color: #333;
+  font-size: 32px;
+  font-weight: 800;
+}
+
+.data-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.autosave-status {
+  font-size: 13px;
+  color: #10b981;
+  font-weight: 600;
+  padding: 8px 12px;
+  background-color: #ecfdf5;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.export-btn,
+.import-btn,
+.setup-autosave-btn {
+  padding: 10px 20px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: white;
+  color: #475569;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.export-btn:hover,
+.import-btn:hover,
+.setup-autosave-btn:hover {
+  background-color: #f1f5f9;
+  border-color: #94a3b8;
+}
+
+.setup-autosave-btn {
+  background-color: #eef2ff;
+  border-color: #4f46e5;
+  color: #4f46e5;
+}
+
+.setup-autosave-btn:hover {
+  background-color: #e0e7ff;
+}
+
+.task-overview-container {
+  margin-bottom: 40px;
+}
+
+.subtasks-container {
+  margin-top: 40px;
+}
+
+.no-selection {
+  margin-top: 40px;
+  padding: 40px;
+  text-align: center;
+  color: #666;
+  background-color: #fff;
+  border-radius: 8px;
+  border: 2px dashed #ddd;
+}
+
+/* Import Dialog Styles */
+.import-dialog-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.import-dialog {
+  background-color: white;
+  border-radius: 16px;
+  padding: 32px;
+  max-width: 480px;
+  width: 90%;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+.import-dialog h3 {
+  margin: 0 0 20px 0;
+  font-size: 24px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.import-dialog-content {
+  margin-bottom: 24px;
+}
+
+.import-dialog-content p {
+  margin: 12px 0;
+  font-size: 16px;
+  color: #475569;
+  line-height: 1.5;
+}
+
+.import-dialog-content strong {
+  color: #0f172a;
+  font-weight: 700;
+}
+
+.import-dialog-question {
+  margin-top: 20px !important;
+  font-weight: 600;
+  color: #0f172a !important;
+}
+
+.import-dialog-buttons {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+}
+
+.import-replace-btn,
+.import-merge-btn,
+.import-cancel-btn {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.import-replace-btn {
+  background-color: #ef4444;
+  color: white;
+}
+
+.import-replace-btn:hover {
+  background-color: #dc2626;
+}
+
+.import-merge-btn {
+  background-color: #4f46e5;
+  color: white;
+}
+
+.import-merge-btn:hover {
+  background-color: #4338ca;
+}
+
+.import-cancel-btn {
+  background-color: #f1f5f9;
+  color: #475569;
+}
+
+.import-cancel-btn:hover {
+  background-color: #e2e8f0;
+}
+
+/* Error Dialog Styles */
+.error-dialog-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.error-dialog {
+  background-color: white;
+  border-radius: 16px;
+  padding: 32px;
+  max-width: 700px;
+  max-height: 85vh;
+  width: 90%;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  display: flex;
+  flex-direction: column;
+}
+
+.error-dialog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.error-dialog-header h3 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+  color: #dc2626;
+}
+
+.error-dialog-close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  transition: background-color 0.2s;
+}
+
+.error-dialog-close:hover {
+  background-color: #f1f5f9;
+}
+
+.error-dialog-content {
+  flex: 1;
+  overflow-y: auto;
+  margin-bottom: 24px;
+}
+
+.error-message {
+  margin: 0 0 20px 0;
+  font-size: 16px;
+  color: #475569;
+  line-height: 1.5;
+}
+
+.error-format-example {
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 20px;
+  margin-top: 16px;
+}
+
+.json-format {
+  margin: 0;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #0f172a;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+.error-dialog-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.error-ok-btn {
+  padding: 10px 24px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  cursor: pointer;
+  transition: all 0.2s;
+  background-color: #4f46e5;
+  color: white;
+}
+
+.error-ok-btn:hover {
+  background-color: #4338ca;
+}
+

@@ -13,4 +13,3 @@ export const generateSubtaskId = (taskId) => {
   counter++
   return `sub-${taskId}-${timestamp}-${counter}-${randomStr}`
 }
-

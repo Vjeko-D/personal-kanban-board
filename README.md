@@ -151,4 +151,3 @@ The exported JSON follows this structure:
 - React DnD (Drag and Drop)
 - Vite (Build tool)
 - Plus Jakarta Sans (Google Font)
-

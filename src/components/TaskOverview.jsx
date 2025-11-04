@@ -77,8 +77,19 @@ function TaskOverview({ tasks, onSelectTask, onAddTask, onUpdateTask, selectedTa
   }
 
   const tasksByStatus = useMemo(() => {
+    const getPriorityOrder = (priorityId) => {
+      const priority = PRIORITY_LIST.find(p => p.id === priorityId) || PRIORITIES.P2
+      return priority.order
+    }
+    
     return COLUMNS.reduce((acc, column) => {
-      acc[column.id] = tasks.filter(task => task.status === column.id)
+      const filtered = tasks.filter(task => task.status === column.id)
+      const sorted = [...filtered].sort((a, b) => {
+        const priorityA = getPriorityOrder(a.priority || 'p2')
+        const priorityB = getPriorityOrder(b.priority || 'p2')
+        return priorityA - priorityB
+      })
+      acc[column.id] = sorted
       return acc
     }, {})
   }, [tasks])

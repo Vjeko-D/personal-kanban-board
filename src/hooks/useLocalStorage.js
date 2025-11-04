@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 
 export const useLocalStorage = (key, initialValue, debounceMs = 0) => {
   const [storedValue, setStoredValue] = useState(() => {
@@ -11,11 +11,17 @@ export const useLocalStorage = (key, initialValue, debounceMs = 0) => {
     }
   })
 
+  const valueRef = useRef(storedValue)
+  
+  useEffect(() => {
+    valueRef.current = storedValue
+  }, [storedValue])
+
   useEffect(() => {
     if (debounceMs > 0) {
       const timeoutId = setTimeout(() => {
         try {
-          window.localStorage.setItem(key, JSON.stringify(storedValue))
+          window.localStorage.setItem(key, JSON.stringify(valueRef.current))
         } catch (error) {
           console.error(`Failed to save ${key} to localStorage:`, error)
           if (error.name === 'QuotaExceededError') {
@@ -23,7 +29,10 @@ export const useLocalStorage = (key, initialValue, debounceMs = 0) => {
           }
         }
       }, debounceMs)
-      return () => clearTimeout(timeoutId)
+      
+      return () => {
+        clearTimeout(timeoutId)
+      }
     } else {
       try {
         window.localStorage.setItem(key, JSON.stringify(storedValue))
@@ -38,8 +47,16 @@ export const useLocalStorage = (key, initialValue, debounceMs = 0) => {
 
   const setValue = (value) => {
     try {
-      const valueToStore = value instanceof Function ? value(storedValue) : value
-      setStoredValue(valueToStore)
+      if (value instanceof Function) {
+        setStoredValue(prevValue => {
+          const newValue = value(prevValue)
+          valueRef.current = newValue
+          return newValue
+        })
+      } else {
+        setStoredValue(value)
+        valueRef.current = value
+      }
     } catch (error) {
       console.error(`Failed to set value for ${key}:`, error)
     }
@@ -47,4 +64,3 @@ export const useLocalStorage = (key, initialValue, debounceMs = 0) => {
 
   return [storedValue, setValue]
 }
-

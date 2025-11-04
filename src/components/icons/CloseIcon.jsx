@@ -3,4 +3,3 @@ export const CloseIcon = ({ size = 24, color = '#475569', strokeWidth = 2 }) => 
     <path d="M18 6L6 18M6 6L18 18" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round"/>
   </svg>
 )
-

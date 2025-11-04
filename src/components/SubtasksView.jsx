@@ -1,7 +1,7 @@
 import React, { useState, memo, useMemo } from 'react'
 import { useDrag, useDrop } from 'react-dnd'
 import { COLUMNS } from '../constants'
-import { PlusIcon, CloseIcon } from './icons'
+import { PlusIcon } from './icons'
 import './SubtasksView.css'
 
 function SubtaskCard({ subtask, taskId, onMove, onUpdate }) {
@@ -216,7 +216,7 @@ function SubtasksView({ task, onSubtaskMove, onAddSubtask, onUpdateSubtask, onCl
             onClick={onClose}
             type="button"
           >
-            <CloseIcon size={24} color="#ef4444" />
+            <PlusIcon size={24} color="#ef4444" />
           </button>
         </div>
       </div>

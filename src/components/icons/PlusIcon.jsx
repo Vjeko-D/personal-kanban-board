@@ -3,4 +3,3 @@ export const PlusIcon = ({ size = 24, color = '#475569', strokeWidth = 2 }) => (
     <path d="M12 5V19M5 12H19" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round"/>
   </svg>
 )
-

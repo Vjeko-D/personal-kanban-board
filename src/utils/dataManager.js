@@ -166,5 +166,3 @@ export const importFromJSON = () => {
     input.click()
   })
 }
-
-

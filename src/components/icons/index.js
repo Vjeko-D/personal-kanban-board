@@ -4,4 +4,3 @@ export { EditIcon } from './EditIcon'
 export { ChevronDownIcon } from './ChevronDownIcon'
 export { DownloadIcon } from './DownloadIcon'
 export { UploadIcon } from './UploadIcon'
-

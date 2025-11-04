@@ -10,24 +10,35 @@ import './App.css'
 
 const STORAGE_KEY = 'kanban-data'
 const SCROLL_DELAY_MS = 100
-const LOCAL_STORAGE_DEBOUNCE_MS = 500
+const LOCAL_STORAGE_DEBOUNCE_MS = 300
 
 const getDefaultData = () => ({
   tasks: []
 })
 
+let hasValidatedData = false
+
 function App() {
   const [data, setData] = useLocalStorage(STORAGE_KEY, getDefaultData(), LOCAL_STORAGE_DEBOUNCE_MS)
-  const hasValidatedData = useRef(false)
   
   useEffect(() => {
-    if (!hasValidatedData.current && (!data || typeof data !== 'object' || !Array.isArray(data.tasks))) {
-      setData(getDefaultData())
-      hasValidatedData.current = true
-    } else if (data && typeof data === 'object' && Array.isArray(data.tasks)) {
-      hasValidatedData.current = true
+    if (!hasValidatedData) {
+      try {
+        const stored = window.localStorage.getItem(STORAGE_KEY)
+        if (stored) {
+          const parsed = JSON.parse(stored)
+          if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.tasks)) {
+            console.warn('Invalid data structure found, resetting to default')
+            setData(getDefaultData())
+          }
+        }
+      } catch (error) {
+        console.error('Failed to validate stored data:', error)
+        setData(getDefaultData())
+      }
+      hasValidatedData = true
     }
-  }, [data, setData])
+  }, [])
   
   const [importDialog, setImportDialog] = useState({ show: false, importedData: null, importedCount: 0 })
   const [errorDialog, setErrorDialog] = useState({ show: false, title: '', message: '', formatExample: '' })
@@ -54,17 +65,20 @@ function App() {
     setData(prevData => {
       if (!prevData?.tasks) return prevData
       const taskIndex = prevData.tasks.findIndex(t => t.id === taskId)
-      if (taskIndex === -1 || !prevData.tasks[taskIndex]?.subtasks?.length) {
+      if (taskIndex === -1) return prevData
+
+      const task = prevData.tasks[taskIndex]
+      const subtasks = task.subtasks || []
+      if (!subtasks.length) {
         return prevData
       }
 
-      const task = prevData.tasks[taskIndex]
-      const todoCount = task.subtasks.filter(s => s.status === 'todo').length
-      const inProgressCount = task.subtasks.filter(s => s.status === 'inprogress').length
-      const doneCount = task.subtasks.filter(s => s.status === 'done').length
+      const todoCount = subtasks.filter(s => s.status === 'todo').length
+      const inProgressCount = subtasks.filter(s => s.status === 'inprogress').length
+      const doneCount = subtasks.filter(s => s.status === 'done').length
 
       let newStatus = 'todo'
-      if (doneCount === task.subtasks.length) {
+      if (doneCount === subtasks.length) {
         newStatus = 'done'
       } else if (inProgressCount > 0 || doneCount > 0) {
         newStatus = 'inprogress'
@@ -94,7 +108,6 @@ function App() {
       const subtaskIndex = task.subtasks.findIndex(s => s.id === subtaskId)
       if (subtaskIndex === -1) return prevData
 
-      // Create new arrays (no direct mutation)
       const updatedTasks = [...prevData.tasks]
       const updatedSubtasks = [...task.subtasks]
       updatedSubtasks[subtaskIndex] = {
@@ -157,6 +170,7 @@ function App() {
 
       const task = prevData.tasks[taskIndex]
       if (!task) return prevData
+
       const newSubtask = {
         id: generateSubtaskId(taskId),
         title,
@@ -167,7 +181,7 @@ function App() {
       const updatedTasks = [...prevData.tasks]
       updatedTasks[taskIndex] = {
         ...task,
-        subtasks: [...task.subtasks, newSubtask]
+        subtasks: [...(task.subtasks || []), newSubtask]
       }
 
       return {
@@ -189,7 +203,6 @@ function App() {
       const subtaskIndex = task.subtasks.findIndex(s => s.id === subtaskId)
       if (subtaskIndex === -1) return prevData
 
-      // Create new arrays (no direct mutation)
       const updatedTasks = [...prevData.tasks]
       const updatedSubtasks = [...task.subtasks]
       updatedSubtasks[subtaskIndex] = {
@@ -358,7 +371,7 @@ function App() {
       <div className="app-header">
         <h1>Personal Kanban Board</h1>
         <div className="data-actions">
-          <button 
+            <button 
             className="export-btn"
             onClick={handleExportToJSON}
             title="Export current data to JSON file (download)"
@@ -497,5 +510,3 @@ function App() {
 }
 
 export default App
-
-

@@ -26,4 +26,3 @@ export const useKeyboardShortcut = (key, callback, options = {}) => {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [key, callback, ctrlKey, shiftKey, altKey, metaKey, enabled])
 }
-

@@ -89,7 +89,6 @@
   border: 2px dashed #ddd;
 }
 
-/* Import Dialog Styles */
 .import-dialog-overlay {
   position: fixed;
   top: 0;
@@ -187,7 +186,6 @@
   background-color: #e2e8f0;
 }
 
-/* Error Dialog Styles */
 .error-dialog-overlay {
   position: fixed;
   top: 0;
@@ -296,4 +294,3 @@
 .error-ok-btn:hover {
   background-color: #4338ca;
 }
-

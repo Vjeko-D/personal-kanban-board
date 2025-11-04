@@ -3,6 +3,7 @@ import TaskOverview from './components/TaskOverview'
 import SubtasksView from './components/SubtasksView'
 import { exportToJSON, importFromJSON, getFormatExample } from './utils/dataManager'
 import { generateTaskId, generateSubtaskId } from './utils/idGenerator'
+import { confirmDeleteTask } from './utils/confirmations'
 import { useLocalStorage } from './hooks/useLocalStorage'
 import { useKeyboardShortcut } from './hooks/useKeyboardShortcut'
 import { DownloadIcon, UploadIcon, CloseIcon } from './components/icons'
@@ -61,7 +62,7 @@ function App() {
 
   useKeyboardShortcut('Escape', handleEscape, { enabled: importDialog.show || errorDialog.show })
 
-  const updateBigTaskStatus = useCallback((taskId) => {
+  const updateTaskStatus = useCallback((taskId) => {
     setData(prevData => {
       if (!prevData?.tasks) return prevData
       const taskIndex = prevData.tasks.findIndex(t => t.id === taskId)
@@ -125,11 +126,11 @@ function App() {
       }
     })
     requestAnimationFrame(() => {
-      updateBigTaskStatus(taskId)
+      updateTaskStatus(taskId)
     })
-  }, [updateBigTaskStatus])
+  }, [updateTaskStatus])
 
-  const handleAddBigTask = useCallback((title, priority) => {
+  const handleAddTask = useCallback((title, priority) => {
     const newTask = {
       id: generateTaskId(),
       title,
@@ -189,8 +190,8 @@ function App() {
         tasks: updatedTasks
       }
     })
-    updateBigTaskStatus(taskId)
-  }, [updateBigTaskStatus])
+    updateTaskStatus(taskId)
+  }, [updateTaskStatus])
 
   const handleUpdateSubtask = useCallback((taskId, subtaskId, updates) => {
     setData(prevData => {
@@ -221,7 +222,52 @@ function App() {
     })
   }, [])
 
+  const handleDeleteSubtask = useCallback((taskId, subtaskId) => {
+    setData(prevData => {
+      if (!prevData?.tasks) return prevData
+      const taskIndex = prevData.tasks.findIndex(t => t.id === taskId)
+      if (taskIndex === -1) return prevData
+
+      const task = prevData.tasks[taskIndex]
+      if (!task?.subtasks) return prevData
+      
+      const updatedTasks = [...prevData.tasks]
+      const updatedSubtasks = task.subtasks.filter(s => s.id !== subtaskId)
+      updatedTasks[taskIndex] = {
+        ...task,
+        subtasks: updatedSubtasks
+      }
+
+      return {
+        ...prevData,
+        tasks: updatedTasks
+      }
+    })
+    updateTaskStatus(taskId)
+  }, [updateTaskStatus])
+
   const [selectedTaskId, setSelectedTaskId] = useState(null)
+
+  const handleDeleteTask = useCallback((taskId) => {
+    const task = data?.tasks?.find(t => t.id === taskId)
+    if (!task) return
+    
+    if (!confirmDeleteTask(task.title, task.subtasks?.length || 0)) {
+      return
+    }
+    
+    setData(prevData => {
+      if (!prevData?.tasks) return prevData
+      const updatedTasks = prevData.tasks.filter(t => t.id !== taskId)
+      return {
+        ...prevData,
+        tasks: updatedTasks
+      }
+    })
+    if (selectedTaskId === taskId) {
+      setSelectedTaskId(null)
+    }
+  }, [selectedTaskId, data])
   const subtasksContainerRef = useRef(null)
   const taskOverviewRef = useRef(null)
 
@@ -396,8 +442,9 @@ function App() {
         <TaskOverview
           tasks={data?.tasks || []}
           onSelectTask={handleSelectTask}
-          onAddTask={handleAddBigTask}
+          onAddTask={handleAddTask}
           onUpdateTask={handleUpdateTask}
+          onDeleteTask={handleDeleteTask}
           selectedTaskId={selectedTaskId}
         />
       </div>
@@ -409,6 +456,7 @@ function App() {
             onSubtaskMove={handleSubtaskMove}
             onAddSubtask={handleAddSubtask}
             onUpdateSubtask={handleUpdateSubtask}
+            onDeleteSubtask={handleDeleteSubtask}
             onClose={handleCloseSubtasks}
           />
         </div>

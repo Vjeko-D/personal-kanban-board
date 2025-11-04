@@ -1,10 +1,11 @@
 import React, { useState, memo, useMemo } from 'react'
 import { useDrag, useDrop } from 'react-dnd'
 import { COLUMNS } from '../constants'
+import { confirmDeleteSubtask } from '../utils/confirmations'
 import { PlusIcon } from './icons'
 import './SubtasksView.css'
 
-function SubtaskCard({ subtask, taskId, onMove, onUpdate }) {
+function SubtaskCard({ subtask, taskId, onMove, onUpdate, onDelete }) {
   const [{ isDragging }, drag] = useDrag({
     type: 'subtask',
     item: { id: subtask.id, taskId, currentStatus: subtask.status },
@@ -18,12 +19,22 @@ function SubtaskCard({ subtask, taskId, onMove, onUpdate }) {
   const [editingDescription, setEditingDescription] = useState(subtask.description || '')
 
   const handleClick = (e) => {
-    if (e.target.closest('.subtask-edit-input')) {
+    if (e.target.closest('.subtask-edit-input') || e.target.closest('.subtask-delete-btn')) {
       return
     }
     if (!isEditing) {
       setIsEditing(true)
     }
+  }
+
+  const handleDelete = (e) => {
+    e.stopPropagation()
+    
+    if (!confirmDeleteSubtask(subtask.title)) {
+      return
+    }
+    
+    onDelete(taskId, subtask.id)
   }
 
   const handleSave = () => {
@@ -105,7 +116,17 @@ function SubtaskCard({ subtask, taskId, onMove, onUpdate }) {
         </div>
       ) : (
         <>
-          <div className="subtask-title">{subtask.title}</div>
+          <div className="subtask-card-header">
+            <div className="subtask-title">{subtask.title}</div>
+            <button
+              type="button"
+              className="subtask-delete-btn"
+              onClick={handleDelete}
+              title="Delete subtask"
+            >
+              Delete
+            </button>
+          </div>
           {subtask.description && (
             <div className="subtask-description">{subtask.description}</div>
           )}
@@ -118,7 +139,7 @@ function SubtaskCard({ subtask, taskId, onMove, onUpdate }) {
   )
 }
 
-function SubtaskColumn({ status, subtasks, taskId, onDrop, onUpdate }) {
+function SubtaskColumn({ status, subtasks, taskId, onDrop, onUpdate, onDelete }) {
   const [{ isOver }, drop] = useDrop({
     accept: 'subtask',
     drop: (item) => {
@@ -159,6 +180,7 @@ function SubtaskColumn({ status, subtasks, taskId, onDrop, onUpdate }) {
             taskId={taskId}
             onMove={onDrop}
             onUpdate={onUpdate}
+            onDelete={onDelete}
           />
         ))}
         {filteredSubtasks.length === 0 && (
@@ -169,7 +191,7 @@ function SubtaskColumn({ status, subtasks, taskId, onDrop, onUpdate }) {
   )
 }
 
-function SubtasksView({ task, onSubtaskMove, onAddSubtask, onUpdateSubtask, onClose }) {
+function SubtasksView({ task, onSubtaskMove, onAddSubtask, onUpdateSubtask, onDeleteSubtask, onClose }) {
   const [newSubtaskTitle, setNewSubtaskTitle] = useState('')
   const [newSubtaskDescription, setNewSubtaskDescription] = useState('')
   const [showAddForm, setShowAddForm] = useState(false)
@@ -256,6 +278,7 @@ function SubtasksView({ task, onSubtaskMove, onAddSubtask, onUpdateSubtask, onCl
             taskId={task.id}
             onDrop={handleDrop}
             onUpdate={onUpdateSubtask}
+            onDelete={onDeleteSubtask}
           />
         ))}
       </div>

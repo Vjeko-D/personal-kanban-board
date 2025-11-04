@@ -226,6 +226,7 @@
   padding: 12px;
   cursor: move;
   transition: all 0.2s;
+  position: relative;
 }
 
 .subtask-card:hover {
@@ -237,6 +238,14 @@
   opacity: 0.5;
 }
 
+.subtask-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 8px;
+  gap: 8px;
+}
+
 .subtask-title {
   color: #0f172a;
   font-size: 16px;
@@ -244,11 +253,30 @@
   line-height: 22px;
   letter-spacing: -0.112px;
   cursor: pointer;
-  margin-bottom: 8px;
+  flex: 1;
 }
 
 .subtask-title:hover {
   opacity: 0.7;
+}
+
+.subtask-delete-btn {
+  background: none;
+  border: none;
+  color: #ef4444;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.subtask-delete-btn:hover {
+  background-color: #fee2e2;
+  color: #dc2626;
 }
 
 .subtask-description {

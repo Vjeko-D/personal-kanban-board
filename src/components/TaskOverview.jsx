@@ -5,7 +5,7 @@ import { useLocalStorage } from '../hooks/useLocalStorage'
 import { PlusIcon, EditIcon, ChevronDownIcon } from './icons'
 import './TaskOverview.css'
 
-function TaskOverview({ tasks, onSelectTask, onAddTask, onUpdateTask, selectedTaskId }) {
+function TaskOverview({ tasks, onSelectTask, onAddTask, onUpdateTask, onDeleteTask, selectedTaskId }) {
   const [newTaskTitle, setNewTaskTitle] = useState('')
   const [newTaskPriority, setNewTaskPriority] = useState('p2')
   const [showAddForm, setShowAddForm] = useState(false)
@@ -36,6 +36,7 @@ function TaskOverview({ tasks, onSelectTask, onAddTask, onUpdateTask, selectedTa
   const handleTaskClick = (e, task) => {
     if (e.target.closest('.task-edit-input') || 
         e.target.closest('.task-edit-btn') ||
+        e.target.closest('.task-delete-btn') ||
         e.target.closest('.priority-select') ||
         e.target.closest('select') ||
         e.target.closest('.edit-actions') ||
@@ -47,6 +48,11 @@ function TaskOverview({ tasks, onSelectTask, onAddTask, onUpdateTask, selectedTa
       return
     }
     onSelectTask(task)
+  }
+
+  const handleDeleteTask = (e, taskId) => {
+    e.stopPropagation()
+    onDeleteTask(taskId)
   }
 
   const handleEditTask = (e, task) => {
@@ -204,7 +210,7 @@ function TaskOverview({ tasks, onSelectTask, onAddTask, onUpdateTask, selectedTa
                   return (
                     <div
                       key={task.id}
-                      className={`big-task-card ${isSelected ? 'selected' : ''}`}
+                      className={`task-card ${isSelected ? 'selected' : ''}`}
                       onClick={(e) => handleTaskClick(e, task)}
                     >
                       <div className="task-card-content">
@@ -303,14 +309,24 @@ function TaskOverview({ tasks, onSelectTask, onAddTask, onUpdateTask, selectedTa
                               >
                                 {priorityInfo.label}
                               </div>
-                              <button
-                                className="task-edit-btn"
-                                onClick={(e) => handleEditTask(e, task)}
-                                type="button"
-                                title="Edit task"
-                              >
-                                <EditIcon />
-                              </button>
+                              <div className="task-card-actions">
+                                <button
+                                  className="task-delete-btn"
+                                  onClick={(e) => handleDeleteTask(e, task.id)}
+                                  type="button"
+                                  title="Delete task"
+                                >
+                                  Delete
+                                </button>
+                                <button
+                                  className="task-edit-btn"
+                                  onClick={(e) => handleEditTask(e, task)}
+                                  type="button"
+                                  title="Edit task"
+                                >
+                                  <EditIcon />
+                                </button>
+                              </div>
                             </div>
                             
                             <h4 className="task-title">
